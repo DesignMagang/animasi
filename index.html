@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gift For You ✨</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts (Poppins) -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti Library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body {
+            overflow-x: hidden;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+        
+        @keyframes floating {
+            0% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-15px);
+            }
+            100% {
+                transform: translateY(0px);
+            }
+        }
+        
+        .love {
+            position: fixed;
+            color: rgba(255, 105, 180, 0.6);
+            animation: fall linear infinite;
+            top: -10px;
+            z-index: 1;
+            pointer-events: none;
+        }
+        
+        @keyframes fall {
+            to {
+                transform: translateY(110vh);
+            }
+        }
+        
+        .gift {
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        .gift:hover {
+            transform: scale(1.1) rotate(3deg);
+        }
+        
+        .popup {
+            animation: popup 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        @keyframes popup {
+            from {
+                transform: scale(0.7);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+        /* Transisi tombol dibuat super cepat agar langsung menghindar */
+        
+        #btnTidak {
+            transition: all 0.1s ease-out;
+            touch-action: none;
+        }
+    </style>
+</head>
+
+<body class="bg-gradient-to-br from-pink-200 via-rose-100 to-purple-200 min-h-screen relative overflow-hidden">
+
+    <!-- BACKGROUND MUSIC (Piano Lembut) -->
+    <audio id="bgMusic" loop>
+    <source src="https://assets.mixkit.co/music/preview/mixkit-beautiful-dream-493.mp3" type="audio/mp3">
+  </audio>
+
+    <!-- MUSIC CONTROL BUTTON -->
+    <button id="musicBtn" onclick="toggleMusic()" class="fixed top-4 right-4 z-50 bg-white/80 backdrop-blur-md p-3 rounded-full shadow-lg border border-white/40 text-xl hover:scale-110 transition">
+    🔇
+  </button>
+
+    <div id="love-container"></div>
+
+    <!-- ==================== PAGE 1: INPUT NAMA & GENDER ==================== -->
+    <section id="page1" class="min-h-screen flex items-center justify-center px-4 relative z-10">
+        <div class="bg-white/70 backdrop-blur-lg p-8 rounded-3xl shadow-2xl text-center max-w-md w-full border border-white/40">
+            <div class="text-7xl floating mb-4">🧸</div>
+            <h1 class="text-4xl font-bold text-pink-500 mb-3">Haiii ✨</h1>
+            <p class="text-gray-700 mb-6">Isi nama dan pilih jenis kelamin dulu yaa 💖</p>
+
+            <input id="nameInput" type="text" placeholder="Masukkan nama kamu" class="w-full px-4 py-3 rounded-2xl border-2 border-pink-300 focus:outline-none focus:ring-4 focus:ring-pink-200 mb-5 text-center font-medium text-gray-700" />
+
+            <div class="grid grid-cols-2 gap-4">
+                <button onclick="goNext('pria')" class="bg-blue-400 hover:bg-blue-500 transition text-white px-4 py-3 rounded-2xl font-semibold shadow-lg transform active:scale-95">
+          Pria 👦🏻
+        </button>
+                <button onclick="goNext('wanita')" class="bg-pink-400 hover:bg-pink-500 transition text-white px-4 py-3 rounded-2xl font-semibold shadow-lg transform active:scale-95">
+          Wanita 👧🏻
+        </button>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- ==================== JALUR UTAMA (PILIH KADO) ==================== -->
+    <section id="pageUtama" class="hidden min-h-screen flex flex-col items-center justify-center px-4 py-10 relative z-10">
+        <div class="text-center mb-10">
+            <div id="iconHeader" class="text-7xl floating mb-4">🎁</div>
+            <h1 id="greeting" class="text-4xl font-bold mb-3"></h1>
+            <p id="subGreeting" class="text-lg text-gray-700"></p>
+        </div>
+
+        <!-- 4 PILIHAN KADO -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-4xl w-full px-4">
+            <div onclick="openGift(0)" id="kado1" class="gift cursor-pointer bg-white/80 backdrop-blur-md p-8 rounded-3xl shadow-xl text-6xl text-center border">🎁</div>
+            <div onclick="openGift(1)" id="kado2" class="gift cursor-pointer bg-white/80 backdrop-blur-md p-8 rounded-3xl shadow-xl text-6xl text-center border">🎀</div>
+            <div onclick="openGift(2)" id="kado3" class="gift cursor-pointer bg-white/80 backdrop-blur-md p-8 rounded-3xl shadow-xl text-6xl text-center border">💝</div>
+            <div onclick="openGift(3)" id="kado4" class="gift cursor-pointer bg-white/80 backdrop-blur-md p-8 rounded-3xl shadow-xl text-6xl text-center border">🎊</div>
+        </div>
+
+        <button onclick="ulangHalaman()" class="mt-12 text-sm opacity-70 hover:underline font-medium">Bukan kamu? Reset nama ✨</button>
+    </section>
+
+
+    <!-- ==================== POPUP PESAN KADO ==================== -->
+    <div id="popupKado" class="hidden fixed inset-0 bg-black/40 flex items-center justify-center z-50 px-4 backdrop-blur-sm">
+        <div id="boxPopup" class="popup bg-white/95 backdrop-blur-md rounded-3xl p-8 max-w-md w-full text-center shadow-2xl relative border">
+            <div class="text-6xl mb-4 floating">💖</div>
+            <h2 id="titlePopup" class="text-2xl font-bold mb-4">Pesan Untuk Kamu</h2>
+            <p id="messageKado" class="text-gray-700 text-lg leading-relaxed mb-6 font-medium"></p>
+
+            <div class="flex flex-col gap-2 justify-center items-center">
+                <button id="btnAdaLagi" onclick="keHalamanDitembak()" class="hidden bg-gradient-to-r from-pink-400 to-purple-500 hover:from-pink-500 hover:to-purple-600 text-white px-6 py-3 rounded-2xl font-semibold shadow-md transform active:scale-95 transition w-full">
+          Ada lagi nih... ✨
+        </button>
+                <button id="btnTutupBiasa" onclick="closePopupKado()" class="bg-gray-400 hover:bg-gray-500 text-white px-6 py-3 rounded-2xl font-semibold shadow-md transform active:scale-95 transition w-full">
+          Tutup ✨
+        </button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ==================== EXCLUSIVE WANITA: HALAMAN DITEMBAK ==================== -->
+    <section id="pageDitembak" class="hidden min-h-screen flex items-center justify-center px-4 relative z-10 text-center">
+        <div id="cardDitembak" class="bg-white/80 backdrop-blur-lg p-8 rounded-3xl shadow-2xl max-w-md w-full border border-white/40 relative min-h-[350px] flex flex-col justify-center items-center overflow-visible">
+            <div class="text-7xl mb-4 animate-bounce">👉👈</div>
+            <p class="text-pink-500 font-semibold mb-2">Kenalin aku Paskah... 🧸</p>
+            <h1 class="text-3xl font-bold text-gray-800 mb-12">Mau ga jadi pacarku? 🥺💖</h1>
+
+            <!-- Container Tombol Iya & Tidak -->
+            <div class="flex justify-center items-center gap-6 w-full relative min-h-[80px]">
+                <button id="btnIya" onclick="terimaPacar()" class="bg-green-500 hover:bg-green-600 transition text-white px-8 py-3 rounded-2xl font-semibold shadow-lg text-lg z-10 transform active:scale-95">
+          Iya 😍
+        </button>
+                <button id="btnTidak" class="bg-red-400 text-white px-6 py-3 rounded-2xl font-semibold shadow-lg text-lg absolute z-20 select-none">
+          Tidak 😜
+        </button>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- ==================== EXCLUSIVE WANITA: HALAMAN ENDING ==================== -->
+    <section id="pageWanitaEnding" class="hidden min-h-screen flex items-center justify-center px-4 relative z-10 text-center">
+        <div class="bg-white/70 backdrop-blur-lg p-8 rounded-3xl shadow-2xl max-w-md w-full border border-white/40">
+            <div class="text-7xl floating mb-4">🤣🤪</div>
+            <h1 class="text-3xl font-bold text-pink-600 mb-4">Hehehe canda kok!</h1>
+            <p class="text-gray-700 text-lg font-medium leading-relaxed">
+                Jangan tegang gitu dong, tetap semangat yaah menjalani hari-harimu! ✨🌸💖
+            </p>
+            <button onclick="ulangHalaman()" class="mt-8 text-xs text-gray-400 hover:underline">Kembali ke Awal</button>
+        </div>
+    </section>
+
+
+    <!-- ==================== SCRIPT JAVASCRIPT ==================== -->
+    <script>
+        const messages = [
+            "Semangat terus ya! Kamu jauh lebih hebat dan kuat dari yang kamu kira selama ini ✨",
+            "Kalau capek istirahat dulu, charger energi kamu. Tapi jangan pernah nyerah ya 💖",
+            "Semesta dan Tuhan selalu menyertai serta menuntun setiap langkah baikmu 🌸",
+            "Jangan lupa tersenyum hari ini! Senyumanmu itu berharga banget 😊"
+        ];
+
+        const bgMusic = document.getElementById('bgMusic');
+        const musicBtn = document.getElementById('musicBtn');
+        let userName = "";
+        let userGender = "";
+        let fungsiMulai = false;
+
+        function goNext(gender) {
+            userName = document.getElementById('nameInput').value.trim();
+            userGender = gender;
+
+            if (userName === '') {
+                alert('Isi nama kamu dulu yaa 😆');
+                return;
+            }
+
+            playMusic();
+            document.getElementById('page1').classList.add('hidden');
+            document.getElementById('pageUtama').classList.remove('hidden');
+
+            const greetingEl = document.getElementById('greeting');
+            const subGreetingEl = document.getElementById('subGreeting');
+            const iconHeader = document.getElementById('iconHeader');
+
+            if (gender === 'wanita') {
+                iconHeader.innerText = "🌸👧🏻";
+                greetingEl.innerText = `Hai, ${userName} 💕`;
+                greetingEl.className = "text-4xl font-bold text-pink-600 mb-3";
+                subGreetingEl.innerText = "Aku ada kado spesial buat kamu, pilih salah satu yaa 🎁";
+                for (let i = 1; i <= 4; i++) {
+                    document.getElementById(`kado${i}`).classList.add('border-pink-200');
+                }
+            } else {
+                iconHeader.innerText = "⚡👦🏻";
+                greetingEl.innerText = `Hai, ${userName} 👋`;
+                greetingEl.className = "text-4xl font-bold text-blue-600 mb-3";
+                subGreetingEl.innerText = "Saya ada kado buat mu, pilih salah satu ya bro! 🎁";
+                for (let i = 1; i <= 4; i++) {
+                    document.getElementById(`kado${i}`).classList.add('border-blue-200');
+                }
+            }
+        }
+
+        function openGift(index) {
+            document.getElementById('popupKado').classList.remove('hidden');
+            document.getElementById('messageKado').innerText = messages[index];
+            triggerConfetti();
+
+            const boxPopup = document.getElementById('boxPopup');
+            const titlePopup = document.getElementById('titlePopup');
+            const btnAdaLagi = document.getElementById('btnAdaLagi');
+            const btnTutupBiasa = document.getElementById('btnTutupBiasa');
+
+            if (userGender === 'wanita') {
+                boxPopup.className = "popup bg-white/95 backdrop-blur-md rounded-3xl p-8 max-w-md w-full text-center shadow-2xl relative border border-pink-200";
+                titlePopup.className = "text-2xl font-bold text-pink-500 mb-4";
+                btnAdaLagi.classList.remove('hidden');
+                btnTutupBiasa.classList.add('hidden');
+            } else {
+                boxPopup.className = "popup bg-white/95 backdrop-blur-md rounded-3xl p-8 max-w-md w-full text-center shadow-2xl relative border border-blue-200";
+                titlePopup.className = "text-2xl font-bold text-blue-500 mb-4";
+                btnAdaLagi.classList.add('hidden');
+                btnTutupBiasa.classList.remove('hidden');
+            }
+        }
+
+        function closePopupKado() {
+            document.getElementById('popupKado').classList.add('hidden');
+        }
+
+        function keHalamanDitembak() {
+            document.getElementById('popupKado').classList.add('hidden');
+            document.getElementById('pageUtama').classList.add('hidden');
+            document.getElementById('pageDitembak').classList.remove('hidden');
+
+            const btnTidak = document.getElementById('btnTidak');
+            btnTidak.style.top = "50%";
+            btnTidak.style.left = "60%";
+            fungsiMulai = true; // Aktifkan pelacakan kursor aman
+        }
+
+        // --- FITUR KABUR PINTAR (ANTI-MENYENTUH KURSOR DAN TOMBOL IYA) ---
+        document.addEventListener('mousemove', function(e) {
+            if (!fungsiMulai) return;
+
+            const btnTidak = document.getElementById('btnTidak');
+            const btnIya = document.getElementById('btnIya');
+
+            const rTidak = btnTidak.getBoundingClientRect();
+            const rIya = btnIya.getBoundingClientRect();
+
+            // Titik tengah tombol Tidak
+            const tidakCenterX = rTidak.left + rTidak.width / 2;
+            const tidakCenterY = rScanning = rTidak.top + rTidak.height / 2;
+
+            // Hitung jarak kursor ke tombol Tidak
+            const jarakX = e.clientX - tidakCenterX;
+            const jarakY = e.clientY - tidakCenterY;
+            const totalJarak = Math.sqrt(jarakX * jarakX + jarakY * jarakY);
+
+            // Jarak pemicu (85 piksel sebelum kursor menyentuh fisik tombol)
+            if (totalJarak < 85) {
+                let acakX, acakY, statusTabrakan;
+
+                // Cari posisi acak yang aman dari tombol "Iya"
+                for (let attempt = 0; attempt < 20; attempt++) {
+                    acakX = Math.floor(Math.random() * 260) - 130; // Rentang -130px sampai 130px
+                    acakY = Math.floor(Math.random() * 160) - 80; // Rentang -80px sampai 80px
+
+                    const perkiraanKiri = (window.innerWidth / 2) + acakX;
+                    const perkiraanAtas = (window.innerHeight / 2) + acakY;
+
+                    // Hitung jarak posisi baru terhadap tombol Iya
+                    const jarakKeIyaX = perkiraanKiri - (rIya.left + rIya.width / 2);
+                    const jarakKeIyaY = perkiraanAtas - (rIya.top + rIya.height / 2);
+                    const hitungKeIya = Math.sqrt(jarakKeIyaX * jarakKeIyaX + jarakKeIyaY * jarakKeIyaY);
+
+                    // Batas aman sejauh 100px dari tombol Iya
+                    if (hitungKeIya > 100) {
+                        statusTabrakan = false;
+                        break;
+                    } else {
+                        statusTabrakan = true;
+                    }
+                }
+
+                // Terapkan posisi kabur baru yang aman
+                btnTidak.style.transform = `translate(${acakX}px, ${acakY}px)`;
+            }
+        });
+
+        // Fitur kabur otomatis untuk pengguna HP / Layar Sentuh
+        document.getElementById('btnTidak').addEventListener('touchstart', function(e) {
+            e.preventDefault();
+            let acakX = Math.floor(Math.random() * 240) - 120;
+            let acakY = Math.floor(Math.random() * 140) - 70;
+            this.style.transform = `translate(${acakX}px, ${acakY}px)`;
+        });
+
+        function terimaPacar() {
+            triggerConfetti();
+            document.getElementById('pageDitembak').classList.add('hidden');
+            document.getElementById('pageWanitaEnding').classList.remove('hidden');
+        }
+
+        // --- UTILITY FUNCTIONS ---
+        function triggerConfetti() {
+            confetti({
+                particleCount: 80,
+                spread: 60,
+                origin: {
+                    x: 0.1,
+                    y: 0.6
+                }
+            });
+            confetti({
+                particleCount: 80,
+                spread: 60,
+                origin: {
+                    x: 0.9,
+                    y: 0.6
+                }
+            });
+        }
+
+        function playMusic() {
+            bgMusic.play().then(() => {
+                musicBtn.innerText = '🎵';
+            }).catch(e => {});
+        }
+
+        function toggleMusic() {
+            if (bgMusic.paused) {
+                bgMusic.play();
+                musicBtn.innerText = '🎵';
+            } else {
+                bgMusic.pause();
+                musicBtn.innerText = '🔇';
+            }
+        }
+
+        function ulangHalaman() {
+            location.reload();
+        }
+
+        // Efek Hujan Love
+        function createLove() {
+            const love = document.createElement('div');
+            love.classList.add('love');
+            love.innerHTML = '❤';
+            love.style.left = Math.random() * window.innerWidth + 'px';
+            love.style.fontSize = (Math.random() * 20 + 15) + 'px';
+            love.style.animationDuration = (Math.random() * 3 + 3) + 's';
+            document.body.appendChild(love);
+            setTimeout(() => {
+                love.remove();
+            }, 6000);
+        }
+        setInterval(createLove, 350);
+    </script>
+
+</body>
+
+</html>
